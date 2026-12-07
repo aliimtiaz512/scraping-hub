@@ -520,6 +520,7 @@ class OpenGovScraper(BaseScraper):
             return
         run_manager.add_bid_result(self.run_id, {
             "title": record.get("project_title"),
+            "project_id": record.get("project_id"),
             "organization": record.get("organization"),
             "state": record.get("state"),
             "status": record.get("status"),
