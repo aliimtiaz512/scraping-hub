@@ -26,6 +26,7 @@ export default function OpenGovResults({ bids }: { bids: BidResult[] }) {
       headers={[
         { label: "Decision" },
         { label: "Project Title" },
+        { label: "Project ID" },
         { label: "Organization" },
         { label: "State" },
         { label: "Status" },
@@ -59,6 +60,7 @@ export default function OpenGovResults({ bids }: { bids: BidResult[] }) {
               (bid.title ?? "—")
             )}
           </td>
+          <td className="whitespace-nowrap px-4 py-3 text-ink-600">{bid.project_id ?? "—"}</td>
           <td className="max-w-xs truncate px-4 py-3 text-ink-600" title={bid.organization ?? ""}>
             {bid.organization ?? "—"}
           </td>

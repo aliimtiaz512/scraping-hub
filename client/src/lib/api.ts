@@ -141,6 +141,7 @@ export interface BidResult {
   // OpenGov Procurement (title/status/detail_url are the shared fields above)
   niche_flag?: string | null;
   niche_flag_reason?: string | null;
+  project_id?: string | null;
   organization?: string;
   state?: string;
   release_date?: string;

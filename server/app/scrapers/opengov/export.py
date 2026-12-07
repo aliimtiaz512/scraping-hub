@@ -81,8 +81,16 @@ def save_bids(run: dict[str, Any], records: list[dict[str, Any]]) -> int:
         _upsert_run(session, run)
 
         stored = 0
+        seen_ids: set[str] = set()
         for record in records:
             values: dict[str, Any] = {f: record.get(f) or None for f in _BID_FIELDS}
+            # Two agencies can share a Project ID ("RFQ 5500"); the unique
+            # (run_id, project_id) rule would then roll back the whole run. The
+            # repeat keeps its ID in raw_data, which is where the Excel reads it.
+            if values.get("project_id") in seen_ids:
+                values["project_id"] = None
+            elif values.get("project_id"):
+                seen_ids.add(values["project_id"])
             values["run_id"] = run["run_id"]
             values["raw_data"] = {k: v for k, v in record.items() if isinstance(v, (str, int, float, bool, type(None)))}
             session.add(OpenGovBid(**values))

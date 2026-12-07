@@ -1,8 +1,13 @@
 """Database models for OpenGov Procurement scrape runs and the opportunities
 read from the vendor Network's "Current Opportunities" table.
 
-Only what the list shows is stored: opening each bid's detail page (for the
-Project ID) triggers a CAPTCHA, so the detail pages are never visited.
+Only what the list shows is stored: opening a bid's detail page triggers a
+CAPTCHA, so the detail pages are never visited. The list now has a Project ID
+column (it used to be on the detail page only), so that is stored too.
+
+`project_id` is not unique across agencies, while the table keeps an old
+unique (run_id, project_id) rule. A repeat within one run is therefore saved
+with the column empty; its ID stays in `raw_data`, which the Excel reads.
 """
 
 from datetime import datetime
@@ -59,6 +64,7 @@ class OpenGovBid(Base):
 # Column order for the generated Excel, mapped to friendly headers.
 EXCEL_COLUMNS: list[tuple[str, str]] = [
     ("project_title", "Project Title"),
+    ("project_id", "Project ID"),
     ("organization", "Organization"),
     ("state", "State"),
     ("status", "Status"),
