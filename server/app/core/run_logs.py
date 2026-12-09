@@ -114,6 +114,31 @@ class RunLogHandler(logging.Handler):
 _installed = False
 
 
+def _after_stop(make_record):
+    """Wrap the log-record factory: once the user has stopped a run, the
+    errors its worker logs while unwinding are not failures.
+
+    Stop closes the run's browser, and whatever step the worker was in then
+    fails with "connection refused" — logged by every portal as an ERROR
+    "[run …] failed" with a traceback, which the console's live log showed in
+    red (9 Dec: five stopped runs read as failures). The run's status was
+    already "Stopped" (run_manager). Here, any warning or error from a stopped
+    run's thread is logged as INFO, without the traceback, saying so.
+    """
+    from app.core import run_manager  # run_manager imports this module's callers
+
+    def factory(name, level, fn, lno, msg, args, exc_info, func=None, sinfo=None, **kwargs):
+        run_id = current()
+        if level >= logging.WARNING and run_id and run_manager.is_stop_requested(run_id):
+            exc = exc_info[1] if isinstance(exc_info, tuple) and len(exc_info) > 1 else None
+            # A class name has no "%", so this is safe in a %-format message too.
+            msg = f"{msg} (after Stop: {exc.__class__.__name__})" if exc else f"{msg} (after Stop)"
+            level, exc_info = logging.INFO, None
+        return make_record(name, level, fn, lno, msg, args, exc_info, func, sinfo, **kwargs)
+
+    return factory
+
+
 def install() -> None:
     """Attach the handler to the root logger once, at startup.
 
@@ -130,4 +155,5 @@ def install() -> None:
     handler = RunLogHandler()
     handler.setLevel(logging.INFO)
     logging.getLogger().addHandler(handler)
+    logging.setLogRecordFactory(_after_stop(logging.getLogRecordFactory()))
     _installed = True
