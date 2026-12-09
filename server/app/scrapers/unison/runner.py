@@ -233,6 +233,17 @@ def execute_run(run_id: str) -> None:
         # Pass 1 — the listing: Show 100, the chosen Filter By, every page. The
         # session is left open for the detail pass that follows.
         rows = scraper.open_listing(filter_id=filter_id, page_size=filters.PAGE_SIZE)
+        if not getattr(scraper, "filter_applied", True) and not run_manager.is_stop_requested(run_id):
+            # 9 Dec: the browser connection dropped while the filter was being
+            # chosen, and the run read all 75 open buys instead of today's. A
+            # fresh browser and sign-in nearly always gets it; only a second
+            # failure falls through to the unfiltered read reported below.
+            logger.warning("[run %s] Filter By did not take; retrying in a fresh browser", run_id)
+            try:
+                scraper.driver.quit()
+            except Exception:  # noqa: BLE001 — the old session may already be gone
+                pass
+            rows = scraper.open_listing(filter_id=filter_id, page_size=filters.PAGE_SIZE)
         records = _listing_records(rows)
         detected = scraper.expected_buys
         run_manager.update_run(
