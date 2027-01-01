@@ -19,7 +19,7 @@ it is on are kept beside it, and the call sites already route through here.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Iterable
+from typing import Any, Callable
 
 from app.core.closing_filter import MIN_DAYS_UNTIL_CLOSE, filter_records
 

@@ -14,7 +14,6 @@ the SEPTA/North Dakota pattern (runs + bids, DB-first with an Excel fallback).
 
 import logging
 from datetime import datetime
-from typing import Any
 
 from selenium.common.exceptions import TimeoutException, WebDriverException
 from selenium.webdriver.common.by import By

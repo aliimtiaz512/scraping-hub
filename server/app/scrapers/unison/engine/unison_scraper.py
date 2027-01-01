@@ -3,7 +3,7 @@ import csv
 import re
 import os
 from datetime import datetime
-from typing import List, Dict, Set
+from typing import List, Dict
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait, Select
@@ -262,7 +262,7 @@ class UnisonMarketplaceScraper:
                     if password_field:
                         password_field.send_keys(Keys.RETURN)
                         logging.info("Pressed Enter on password field as fallback")
-                except:
+                except Exception:
                     pass
             else:
                 login_button.click()
@@ -362,7 +362,7 @@ class UnisonMarketplaceScraper:
                     )
                     logging.info(f"Found filter dropdown with selector: {selector}")
                     break
-                except:
+                except Exception:
                     continue
             
             if not filter_dropdown:
@@ -390,7 +390,7 @@ class UnisonMarketplaceScraper:
                     logging.info(f"Selected filter option: {option_text}")
                     option_selected = True
                     break
-                except:
+                except Exception:
                     continue
             
             # If visible text doesn't work, try fuzzy matching
@@ -413,7 +413,7 @@ class UnisonMarketplaceScraper:
                  try:
                      options_text = [o.text for o in select.options]
                      logging.info(f"Available options: {options_text}")
-                 except:
+                 except Exception:
                      pass
             
             # Wait for page to update
@@ -1177,7 +1177,7 @@ class UnisonMarketplaceScraper:
             print("=" * 60)
             print(f"✓ Extracted: {len(all_data)} new requests")
             print(f"✓ Saved to: {self.csv_file}")
-            print(f"✓ Log file: logs/unison_scraper.log")
+            print("✓ Log file: logs/unison_scraper.log")
             print("=" * 60)
             
             if len(all_data) == 0:

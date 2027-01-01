@@ -9,7 +9,6 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from app.config import settings
 from app.core import jobs, run_manager
 from app.core.filenames import timestamp
 from app.db import get_session

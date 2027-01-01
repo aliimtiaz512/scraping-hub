@@ -81,8 +81,8 @@ except ImportError:
     from utils import (
         parse_any_date, looks_like_date, clean_updated_date,
         matches_date_range, check_updated_date_rule,
-        is_valid_title, should_skip_bid, find_field, save_debug,
-        DATE_PATTERN, ISO_DATE_RE, SLASH_DATE_RE, FULL_MONTH_RE,
+        should_skip_bid, find_field, save_debug,
+        DATE_PATTERN, ISO_DATE_RE, SLASH_DATE_RE,
     )
     from extractors import (
         get_field as _get_field_standalone,
