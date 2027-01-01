@@ -19,7 +19,6 @@ Two tables, and they answer different questions:
 from datetime import datetime
 
 from sqlalchemy import (
-    BigInteger,
     DateTime,
     ForeignKey,
     Integer,

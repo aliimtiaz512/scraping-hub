@@ -8,11 +8,47 @@ production default stays whatever `scraper.py` says it is.
 """
 
 import os
+import shutil
 import sys
+import tempfile
 
 import pytest
+from sqlalchemy import BigInteger
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.ext.compiler import compiles
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+# Before any `app` import: the suite must never read or write the developer's real
+# database, and must pass on a PC with no server/.env. Environment variables win
+# over that file. Set TEST_DATABASE_URL to run against a PostgreSQL test database.
+_TEST_DIR = tempfile.mkdtemp(prefix="scraping-hub-tests-")
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or (
+    "sqlite:///" + os.path.join(_TEST_DIR, "test.db").replace(os.sep, "/")
+)
+os.environ["MYFLORIDA_ACC1_USERNAME"] = "test-user"
+os.environ["MYFLORIDA_ACC1_PASSWORD"] = "test-password"
+
+
+# SQLite has no JSONB, and numbers only plain INTEGER keys by itself.
+@compiles(JSONB, "sqlite")
+def _jsonb_on_sqlite(*_args, **_kw) -> str:
+    return "JSON"
+
+
+@compiles(BigInteger, "sqlite")
+def _bigint_on_sqlite(*_args, **_kw) -> str:
+    return "INTEGER"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _test_database():
+    from app.db import engine, init_db
+
+    init_db()
+    yield
+    engine.dispose()
+    shutil.rmtree(_TEST_DIR, ignore_errors=True)
 
 
 @pytest.fixture(autouse=True)

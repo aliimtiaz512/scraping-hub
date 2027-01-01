@@ -87,7 +87,6 @@ from app.scrapers.septa.filters import (
     DEFAULT_MODULE,
     MODULE_LABELS,
     OPEN_BIDS,
-    QUOTES,
     BadDate,
     OpenDateFilter,
     normalize_module,
